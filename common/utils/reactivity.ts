@@ -4,7 +4,7 @@ import {
   isArray,
   isPlainObject,
 } from "@common/components/utils";
-import { createStore } from "solid-js/store";
+import { createStore } from "solid-js";
 
 type IsNullable<T> = Extract<T, null> extends never ? false : true;
 
@@ -71,7 +71,10 @@ export function createReactive<T>(init: T): Reactive<T> {
 
   return makeReactive(
     () => store.value,
-    (updateFn) => setStore("value", (old) => updateFn(old)),
+    (updateFn) =>
+      setStore((draft) => {
+        draft.value = updateFn(draft.value);
+      }),
   );
 }
 
