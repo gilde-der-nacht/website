@@ -7,7 +7,11 @@ export function RouterLink(
   props: WithChildren<{ href: string; class?: string; style?: string }>,
 ): JSX.Element {
   return (
-    <a href={ensureSecret(props.href)} class={props.class} style={props.style}>
+    <a
+      href={ensureSecret(props.href, true)}
+      class={props.class}
+      style={props.style}
+    >
       {props.children}
     </a>
   );
@@ -32,8 +36,10 @@ export function useLink(): (path: string) => void {
   };
 }
 
-function ensureSecret(path: string): string {
+function ensureSecret(path: string, isRouter: boolean = false): string {
   const url = URL.parse(location.toString().replace("#/", "")); // bit hacky to work with Solid Router
   const secret = url?.searchParams.get("secret") ?? null;
-  return secret === null ? path : `${path}?secret=${secret}`;
+  return secret === null
+    ? path
+    : `${isRouter ? "#" : ""}${path}?secret=${secret}`;
 }
