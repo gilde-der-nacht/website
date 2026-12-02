@@ -5,12 +5,12 @@ import { Layout } from "@hhh/components/webapp/layout/Layout";
 import { Router } from "@hhh/components/webapp/pages/util/Router";
 import type { AppState } from "@hhh/components/webapp/util/StateTypes";
 import { setToast } from "@hhh/components/webapp/util/utils";
-import { DateTime } from "luxon";
 import { createMemo, createSignal, Errored, Loading, refresh } from "solid-js";
 import type { JSX } from "@solidjs/web";
+import { Temporal } from "@js-temporal/polyfill";
 
 export const App = (): JSX.Element => {
-  const [now, _] = createSignal(DateTime.now());
+  const [now, _] = createSignal(Temporal.Now.plainDateTimeISO());
   const data = createMemo(() => loadServerResource(now()));
 
   const [state, setState] = createSignal<AppState>({
