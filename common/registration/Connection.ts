@@ -73,18 +73,21 @@ export class Connection {
             }
             return toSync(state.form);
           });
-          createEffect(() => {
-            const data = syncData();
-            if (data !== null) {
-              trySync(
-                {
-                  currentRevision: formState$.get()?.currentRevision ?? -1,
-                  form: data,
-                },
-                this,
-              );
-            }
-          });
+          createEffect(
+            () => null,
+            () => {
+              const data = syncData();
+              if (data !== null) {
+                trySync(
+                  {
+                    currentRevision: formState$.get()?.currentRevision ?? -1,
+                    form: data,
+                  },
+                  this,
+                );
+              }
+            },
+          );
         }
       } else {
         console.log(parsed.error);
