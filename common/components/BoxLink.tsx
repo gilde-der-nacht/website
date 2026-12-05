@@ -2,6 +2,7 @@ import { Box, type BoxType } from "@common/components/Box";
 import { Icon, type IconType } from "@common/components/Icon";
 import type { WithChildren } from "@common/components/utils";
 import type { JSX } from "@solidjs/web";
+import { createMemo } from "solid-js";
 
 export function BoxLink(
   props: WithChildren<{
@@ -10,12 +11,12 @@ export function BoxLink(
     onClick?: (() => void) | undefined | "DISABLED";
   }>,
 ): JSX.Element {
-  const type = props.type ?? "special";
+  const type = createMemo(() => props.type ?? "special");
 
   return (
     <div class="boxLink">
       <Box
-        type={type}
+        type={type()}
         onClick={props.onClick === "DISABLED" ? undefined : props.onClick}
         style={props.onClick === "DISABLED" ? "cursor: not-allowed ;" : ""}
       >

@@ -2,7 +2,7 @@ import { Box } from "@common/components/Box";
 import { Button, ButtonWithIcon } from "@common/components/Button";
 import { createReactive, type Reactive } from "@common/utils/reactivity";
 import type { ProgramDay } from "@common/utils/time";
-import { For, Show, type Accessor, type Setter } from "solid-js";
+import { createMemo, For, Show, type Accessor, type Setter } from "solid-js";
 import type { JSX } from "@solidjs/web";
 
 export type DayFilterState = ProgramDay | null;
@@ -12,7 +12,7 @@ export function DayFilter(props: {
   setDayFilter: Setter<DayFilterState>;
   exclude?: ProgramDay[];
 }): JSX.Element {
-  const exclude = props.exclude ?? [];
+  const exclude = createMemo(() => props.exclude ?? []);
 
   return (
     <Box>
@@ -25,21 +25,21 @@ export function DayFilter(props: {
           kind={props.dayFilter() === null ? "success" : "gray"}
           onClick={() => props.setDayFilter(null)}
         />
-        <Show when={!exclude.includes("FRIDAY")}>
+        <Show when={!exclude().includes("FRIDAY")}>
           <Button
             label="Freitag"
             kind={props.dayFilter() === "FRIDAY" ? "success" : "gray"}
             onClick={() => props.setDayFilter("FRIDAY")}
           />
         </Show>
-        <Show when={!exclude.includes("SATURDAY")}>
+        <Show when={!exclude().includes("SATURDAY")}>
           <Button
             label="Samstag"
             kind={props.dayFilter() === "SATURDAY" ? "success" : "gray"}
             onClick={() => props.setDayFilter("SATURDAY")}
           />
         </Show>
-        <Show when={!exclude.includes("SUNDAY")}>
+        <Show when={!exclude().includes("SUNDAY")}>
           <Button
             label="Sonntag"
             kind={props.dayFilter() === "SUNDAY" ? "success" : "gray"}

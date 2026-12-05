@@ -1,4 +1,4 @@
-import { For, Match, Show, Switch } from "solid-js";
+import { createMemo, For, Match, Show, Switch } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import {
   getHours,
@@ -35,13 +35,13 @@ export function WeekendTimetable(props: {
   dayFilter: ProgramDay | null;
   exclude?: ProgramDay[];
 }): JSX.Element {
-  const exclude = props.exclude ?? [];
+  const exclude = createMemo(() => props.exclude ?? []);
 
   return (
     <div style="display: grid; gap: 1rem;">
       <Show
         when={
-          !exclude.includes("FRIDAY") &&
+          !exclude().includes("FRIDAY") &&
           props.openingHours.FRIDAY.open.from !==
             props.openingHours.FRIDAY.open.to &&
           (props.dayFilter === null || props.dayFilter === "FRIDAY")
@@ -57,7 +57,7 @@ export function WeekendTimetable(props: {
       </Show>
       <Show
         when={
-          (!exclude.includes("SATURDAY") && props.dayFilter === null) ||
+          (!exclude().includes("SATURDAY") && props.dayFilter === null) ||
           props.dayFilter === "SATURDAY"
         }
       >
@@ -71,7 +71,7 @@ export function WeekendTimetable(props: {
       </Show>
       <Show
         when={
-          (!exclude.includes("SUNDAY") && props.dayFilter === null) ||
+          (!exclude().includes("SUNDAY") && props.dayFilter === null) ||
           props.dayFilter === "SUNDAY"
         }
       >

@@ -1,5 +1,5 @@
 import { toast, updateToast } from "@common/components/Toast";
-import { debounce, formatDateTime } from "@common/components/utils";
+import { formatDateTime } from "@common/components/utils";
 import {
   durationEditSchema,
   publishStateSchema,
@@ -33,7 +33,7 @@ export type Link = z.infer<typeof programLinkSchema>;
 
 const toastId = unsafeToToastUuid(crypto.randomUUID());
 
-async function saveState(
+export async function saveState(
   store: Store<{ saveState: SaveState }>,
   save: Save,
   secret: string,
@@ -63,6 +63,7 @@ async function saveState(
       kind: "FAILURE",
     };
   }
+  console.log("success");
   updateToast(toastId, `Zuletzt gespeichert um: ${formatDateTime(now)} Uhr`, {
     kind: "success",
     dismissable: true,
@@ -75,8 +76,6 @@ async function saveState(
     data: now,
   };
 }
-
-export const debouncedSaveState = debounce(saveState, 1_000);
 
 const contactSchema = z.object({
   name: z.string(),
@@ -160,7 +159,7 @@ const loadSaveSchema = z.object({
 
 export type LoadSave = z.infer<typeof loadSaveSchema>;
 
-type LoadSaveResult =
+export type LoadSaveResult =
   | {
       kind: "SUCCESS";
       data: LoadSave;

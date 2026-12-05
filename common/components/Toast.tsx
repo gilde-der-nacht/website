@@ -116,8 +116,8 @@ export function updateToast(
     setStore((draft) => (draft = draft.filter((toast) => toast.uuid !== uuid)));
   }, duration);
 
-  setStore((draft) => {
-    draft = draft.map((toast) => {
+  setStore((draft) =>
+    draft.map((toast) => {
       if (toast.uuid === uuid) {
         return {
           uuid,
@@ -129,7 +129,7 @@ export function updateToast(
         };
       }
       return toast;
-    });
-  });
+    }),
+  );
   return uuid;
 }

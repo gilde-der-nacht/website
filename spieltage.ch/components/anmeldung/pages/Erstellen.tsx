@@ -1,4 +1,4 @@
-import { For, Show } from "solid-js";
+import { createMemo, For, Show } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import type { ProgramEntry } from "@lst/components/anmeldung/api/save";
 import { BoxLink } from "@common/components/BoxLink";
@@ -20,7 +20,7 @@ export function Erstellen(props: {
       <ul class="link-list" role="list">
         <For each={props.programEntries$.get()}>
           {(entry) => {
-            const errors = getErrors(entry);
+            const errors = createMemo(() => getErrors(entry));
             return (
               <li>
                 <RouterLink
@@ -29,9 +29,11 @@ export function Erstellen(props: {
                 >
                   <BoxLink
                     icon={
-                      errors.hasErrors ? "triangle-exclamation" : "arrow-right"
+                      errors().hasErrors
+                        ? "triangle-exclamation"
+                        : "arrow-right"
                     }
-                    type={errors.hasErrors ? "danger" : "special"}
+                    type={errors().hasErrors ? "danger" : "special"}
                   >
                     {entry.system.length > 0 ? <h5>{entry.system}</h5> : null}
                     <h3>
@@ -39,13 +41,13 @@ export function Erstellen(props: {
                         ? "[Titel fehlt noch]"
                         : entry.title}
                     </h3>
-                    <Chip kind={errors.hasErrors ? "danger" : "special"}>
+                    <Chip kind={errors().hasErrors ? "danger" : "special"}>
                       Status:{" "}
-                      {errors.hasErrors && entry.status === "published"
+                      {errors().hasErrors && entry.status === "published"
                         ? "Noch nicht "
                         : ""}
                       {TXT.publishingSteps[entry.status]}
-                      {errors.hasErrors ? <span>, hat Fehler</span> : ""}
+                      {errors().hasErrors ? <span>, hat Fehler</span> : ""}
                     </Chip>
                   </BoxLink>
                 </RouterLink>

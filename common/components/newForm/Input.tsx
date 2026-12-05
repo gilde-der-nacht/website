@@ -1,5 +1,5 @@
 import { Input, InputInteger } from "@common/components/Input";
-import { createSignal, For, Show } from "solid-js";
+import { createMemo, createSignal, For, Show } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import type { Reactive } from "@common/utils/reactivity";
 
@@ -17,9 +17,10 @@ export function TextInputField(props: {
   ref?: HTMLInputElement;
 }): JSX.Element {
   const [isDirty, setDirty] = createSignal(false);
-  const alwaysShowErrors = props.showErrors === "ALWAYS";
-  const errors = () =>
-    alwaysShowErrors || isDirty() ? (props.errors ?? []) : [];
+  const alwaysShowErrors = createMemo(() => props.showErrors === "ALWAYS");
+  const errors = createMemo(() =>
+    alwaysShowErrors() || isDirty() ? (props.errors ?? []) : [],
+  );
   return (
     <>
       <Input

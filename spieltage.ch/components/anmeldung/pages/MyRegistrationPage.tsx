@@ -1,5 +1,5 @@
 import { Box } from "@common/components/Box";
-import { Errored, Match, Switch, createMemo } from "solid-js";
+import { Errored, Loading, createMemo } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import "@lst/components/anmeldung/anmeldung.scss";
 import { loadSave } from "@lst/components/anmeldung/api/save";
@@ -9,7 +9,7 @@ import { Router } from "@lst/components/anmeldung/components/Router";
 import { unsafeToRegistrationUuid } from "@common/utils/ids";
 import "core-js/full/url";
 
-function Loading(): JSX.Element {
+function LoadingBox(): JSX.Element {
   return <Box>{TXT.loading.registration}</Box>;
 }
 
@@ -18,30 +18,31 @@ export function MeineAnmeldungWrapper(): JSX.Element {
   const secret = unsafeToRegistrationUuid(
     url?.searchParams.get("secret") ?? "no-secret-found",
   );
-  const saveResource = createMemo(() => loadSave(secret));
+  const branch = createMemo(async () => {
+    const save = await loadSave(secret);
+    const { kind, value } = unpackUnion(save);
+
+    switch (kind) {
+      case "SUCCESS": {
+        return <Router initState={value.data} secret={secret} />;
+      }
+      case "FAILURE": {
+        if (value.reason === "SECRET_INVALID") {
+          return <Box type="danger">{TXT.error.secretError}</Box>;
+        }
+        return <Box type="danger">{TXT.error.ourMistake}</Box>;
+      }
+    }
+  });
 
   return (
     <Errored
       fallback={(err) => {
-        console.error(err);
+        console.error(err());
         return <Box type="danger">{TXT.error.general}</Box>;
       }}
     >
-      <Switch fallback={<Loading />}>
-        <Match when={saveResource()}>
-          {(state) => {
-            const { kind, value } = unpackUnion(state());
-            if (kind === "FAILURE") {
-              if (value.reason === "SECRET_INVALID") {
-                return <Box type="danger">{TXT.error.secretError}</Box>;
-              }
-              console.error(value);
-              return <Box type="danger">{TXT.error.ourMistake}</Box>;
-            }
-            return <Router initState={value.data} secret={secret} />;
-          }}
-        </Match>
-      </Switch>
+      <Loading fallback={<LoadingBox />}>{branch()}</Loading>
     </Errored>
   );
 }

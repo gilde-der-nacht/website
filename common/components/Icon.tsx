@@ -1,4 +1,5 @@
 import type { JSX } from "@solidjs/web";
+import { createMemo } from "solid-js";
 
 const ICONS = [
   "arrow-down",
@@ -51,12 +52,15 @@ export function Icon(props: {
   classes?: string[];
   style?: string;
 }): JSX.Element {
-  const classes = (props.classes ?? []).concat([
-    "fa-duotone",
-    `fa-${props.icon}`,
-  ]);
-  if (props.rotating === true) {
-    classes.push("rotating");
-  }
-  return <i class={classes.join(" ")} style={props.style}></i>;
+  const classes = createMemo(() => {
+    const cls = (props.classes ?? []).concat([
+      "fa-duotone",
+      `fa-${props.icon}`,
+    ]);
+    if (props.rotating === true) {
+      cls.push("rotating");
+    }
+    return cls;
+  });
+  return <i class={classes()} style={props.style}></i>;
 }

@@ -111,10 +111,12 @@ function ContactEditDialog(props: {
 }): JSX.Element {
   const [searchParams] = useSearchParams();
 
-  const [formStore] = createStore({
-    name: initTextInput(props.contact$.get().name),
-    email: initTextInput(props.contact$.get().email),
-    mobile: initTextInput(props.contact$.get().mobile),
+  const [formStore] = createStore(() => {
+    return {
+      name: initTextInput(props.contact$.get().name),
+      email: initTextInput(props.contact$.get().email),
+      mobile: initTextInput(props.contact$.get().mobile),
+    };
   });
 
   const [emailIsDuplicate, setEmailIsDuplicate] =

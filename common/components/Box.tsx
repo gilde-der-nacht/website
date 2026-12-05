@@ -22,7 +22,7 @@ export function Box(props: Props): JSX.Element {
   return (
     <div
       class={`box-${props.type ?? "gray"} ${props.onClose !== undefined ? "box-with-close" : ""} ${props.class}`}
-      onClick={props.onClick}
+      onClick={() => props.onClick?.()}
       style={props.style}
     >
       <Show when={props.onClose}>

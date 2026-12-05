@@ -1,6 +1,6 @@
 import { Box } from "@common/components/Box";
 import { createReactive, type Reactive } from "@common/utils/reactivity";
-import { For, Match, Show, Switch, type Accessor } from "solid-js";
+import { createMemo, For, Match, Show, Switch, type Accessor } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import type { ReserveAction, Save } from "@lst/components/anmeldung/api/save";
 import type {
@@ -80,62 +80,71 @@ function ProgramView(props: {
     language: null,
   });
 
-  const program = () =>
-    filterSortGroupProgram(props.program().publicEntries, filters$);
+  const program = createMemo(() =>
+    filterSortGroupProgram(props.program().publicEntries, filters$),
+  );
 
-  const tags = Object.entries(
-    Object.groupBy(
-      props.program().publicEntries.flatMap((e) => e.tagNames),
-      (e) => e,
-    ),
-  )
-    .filter(([tag, list]) => list !== undefined && tag.trim().length > 0)
-    .map(([tag, list]) => ({
-      label: tag,
-      name: tag,
-      count: list?.length ?? 0,
-    }))
-    .toSorted((a, b) => {
-      const ageRegex = /^([^\d]+)\s(\d+?)[^\d]*$/;
-      const aExec = ageRegex.exec(a.name);
-      const bExec = ageRegex.exec(b.name);
-      if (aExec !== null && bExec !== null) {
-        const aNum = Number(aExec[2]);
-        const bNum = Number(bExec[2]);
-        if (!isNaN(aNum) && !isNaN(bNum)) {
-          return aNum - bNum;
+  const tags = createMemo(() =>
+    Object.entries(
+      Object.groupBy(
+        props.program().publicEntries.flatMap((e) => e.tagNames),
+        (e) => e,
+      ),
+    )
+      .filter(([tag, list]) => list !== undefined && tag.trim().length > 0)
+      .map(([tag, list]) => ({
+        label: tag,
+        name: tag,
+        count: list?.length ?? 0,
+      }))
+      .toSorted((a, b) => {
+        const ageRegex = /^([^\d]+)\s(\d+?)[^\d]*$/;
+        const aExec = ageRegex.exec(a.name);
+        const bExec = ageRegex.exec(b.name);
+        if (aExec !== null && bExec !== null) {
+          const aNum = Number(aExec[2]);
+          const bNum = Number(bExec[2]);
+          if (!isNaN(aNum) && !isNaN(bNum)) {
+            return aNum - bNum;
+          }
         }
-      }
-      return a.name.localeCompare(b.name);
-    });
+        return a.name.localeCompare(b.name);
+      }),
+  );
 
-  const systems = Object.entries(
-    Object.groupBy(
-      props
-        .program()
-        .publicEntries.flatMap((e) => e.system.split(",").map((e) => e.trim())),
-      (e) => e,
-    ),
-  )
-    .filter(([system, list]) => list !== undefined && system.trim().length > 0)
-    .map(([system, list]) => ({
-      label: system,
-      name: system,
-      count: list?.length ?? 0,
-    }))
-    .toSorted((a, b) => {
-      const ageRegex = /^([^\d]+)\s(\d+?)[^\d]*$/;
-      const aExec = ageRegex.exec(a.name);
-      const bExec = ageRegex.exec(b.name);
-      if (aExec !== null && bExec !== null) {
-        const aNum = Number(aExec[2]);
-        const bNum = Number(bExec[2]);
-        if (!isNaN(aNum) && !isNaN(bNum)) {
-          return aNum - bNum;
+  const systems = createMemo(() =>
+    Object.entries(
+      Object.groupBy(
+        props
+          .program()
+          .publicEntries.flatMap((e) =>
+            e.system.split(",").map((e) => e.trim()),
+          ),
+        (e) => e,
+      ),
+    )
+      .filter(
+        ([system, list]) => list !== undefined && system.trim().length > 0,
+      )
+      .map(([system, list]) => ({
+        label: system,
+        name: system,
+        count: list?.length ?? 0,
+      }))
+      .toSorted((a, b) => {
+        const ageRegex = /^([^\d]+)\s(\d+?)[^\d]*$/;
+        const aExec = ageRegex.exec(a.name);
+        const bExec = ageRegex.exec(b.name);
+        if (aExec !== null && bExec !== null) {
+          const aNum = Number(aExec[2]);
+          const bNum = Number(bExec[2]);
+          if (!isNaN(aNum) && !isNaN(bNum)) {
+            return aNum - bNum;
+          }
         }
-      }
-      return a.name.localeCompare(b.name);
-    });
+        return a.name.localeCompare(b.name);
+      }),
+  );
 
   function getHiddenEntriesEmptyIfUnauthorized(): ProgramHiddenEntry[] {
     const { hiddenEntries } = props.program();
@@ -144,7 +153,7 @@ function ProgramView(props: {
 
   return (
     <div style="display: flex; flex-direction: column; gap: 1rem;">
-      <Filters filters$={filters$} tags={tags} systems={systems} />
+      <Filters filters$={filters$} tags={tags()} systems={systems()} />
       <Show
         when={filters$.get().day === "SATURDAY" || filters$.get().day === null}
       >
@@ -300,9 +309,11 @@ export function DayProgram(props: {
   link: LinkComponent;
   secret: RegistrationUuid | null;
 }): JSX.Element {
-  const myBookedHours = getBookedEntries(
-    props.programByHours.flatMap((hour) => hour.entries),
-    props.secret,
+  const myBookedHours = createMemo(() =>
+    getBookedEntries(
+      props.programByHours.flatMap((hour) => hour.entries),
+      props.secret,
+    ),
   );
 
   return (
@@ -340,7 +351,7 @@ export function DayProgram(props: {
                       {(entry) => (
                         <Entry
                           entry={entry}
-                          conflictsWith={getConflicts(entry, myBookedHours)}
+                          conflictsWith={getConflicts(entry, myBookedHours())}
                           basePath="/programm"
                           roles={props.roles}
                           isPublicSite={props.isPublicSite}

@@ -1,5 +1,5 @@
 import { Input, InputInteger } from "@common/components/Input";
-import { For, Show } from "solid-js";
+import { createMemo, For, Show } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import { createStore, type Store } from "solid-js";
 import type { TextInput, NumberInput } from "@common/components/form";
@@ -18,10 +18,11 @@ export function TextInputField(props: {
   disabled?: boolean;
   onUpdate?: () => void;
 }): JSX.Element {
-  const [store, setStore] = createStore(props.store);
-  const alwaysShowErrors = props.showErrors === "ALWAYS";
-  const errors = () =>
-    alwaysShowErrors || store.isDirty ? (props.errors ?? []) : [];
+  const [store, setStore] = createStore(() => props.store);
+  const alwaysShowErrors = createMemo(() => props.showErrors === "ALWAYS");
+  const errors = createMemo(() =>
+    alwaysShowErrors() || store.isDirty ? (props.errors ?? []) : [],
+  );
   return (
     <>
       <Input

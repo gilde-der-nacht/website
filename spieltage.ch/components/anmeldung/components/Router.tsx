@@ -2,7 +2,6 @@ import { createRouter, hashHistory } from "@solidjs/router";
 import {
   createEffect,
   createMemo,
-  createSignal,
   refresh,
   Show,
   snapshot,
@@ -11,7 +10,7 @@ import {
 import type { JSX } from "@solidjs/web";
 import { Root } from "@lst/components/anmeldung/pages/Root";
 import {
-  debouncedSaveState,
+  saveState,
   type LoadSave,
   type Save,
 } from "@lst/components/anmeldung/api/save";
@@ -227,51 +226,59 @@ export function Router(props: {
   });
 
   const deactivateToastUuid = unsafeToToastUuid(crypto.randomUUID());
-  // hacky solution to not save on first load when nothing has changed yet.
-  const [run, setRun] = createSignal(false);
   createEffect(
     () => JSON.stringify(store$.get().save),
-    () => {
-      (async () => {
-        if (!run()) {
-          setRun(true);
-          return;
-        }
+    (save, prevSave) => {
+      if (props.initState.status !== "published") {
+        toast(
+          "Diese Anmeldung wurde deaktiviert und kann nicht editiert werden.",
+          { kind: "danger", uuid: deactivateToastUuid },
+        );
+        return;
+      }
+      if (save === prevSave) {
+        return;
+      }
+      let cancelled = false;
 
-        if (props.initState.status !== "published") {
-          toast(
-            "Diese Anmeldung wurde deaktiviert und kann nicht editiert werden.",
-            { kind: "danger", uuid: deactivateToastUuid },
-          );
-          return;
-        }
+      const timer = setTimeout(runSave, 1_000);
 
-        const newState = snapshot(store$.get().save);
-
-        let successful = false;
+      async function runSave() {
+        const storeSnapshot = snapshot(store$.get());
         try {
-          store$.sub("meta").sub("showLoading").set(true);
-          const saveResult = await debouncedSaveState(
-            store$.get().meta,
-            newState,
+          const saveResult = await saveState(
+            storeSnapshot.meta,
+            storeSnapshot.save,
             props.secret,
           );
+          if (cancelled) {
+            return;
+          }
           if (saveResult.kind === "FAILURE") {
             console.error(saveResult);
           } else {
-            successful = true;
             store$.sub("meta").sub("lastSaved").set(saveResult.data);
+            await refresh(programResource);
+            if (cancelled) {
+              return;
+            }
+            store$.sub("meta").sub("showLoading").set(false);
           }
         } catch (e) {
           console.error(e);
-          store$.sub("meta").sub("saveState").set("ERROR");
+          if (!cancelled) {
+            store$.sub("meta").sub("saveState").set("ERROR");
+          }
         }
+      }
 
-        if (successful) {
-          await refresh(programResource);
-          store$.sub("meta").sub("showLoading").set(false);
-        }
-      })();
+      return () => {
+        cancelled = true;
+        clearTimeout(timer);
+      };
+    },
+    {
+      defer: true,
     },
   );
 
