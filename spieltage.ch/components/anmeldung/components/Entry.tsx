@@ -14,6 +14,8 @@ import { Chip } from "@common/components/Chip";
 import { join } from "@common/utils/strings";
 import type { RegistrationUuid } from "@common/utils/ids";
 
+export const RESERVED_SEAT: number = 0;
+
 export function Entry(props: {
   entry: ProgramPublicEntry;
   basePath: string;
@@ -34,7 +36,7 @@ export function Entry(props: {
             ? props.entry.participation.reserved
             : props.entry.participation.reserved.length),
         0,
-      ) - 1
+      ) - RESERVED_SEAT
     );
   }
 

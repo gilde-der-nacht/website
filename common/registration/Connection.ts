@@ -6,7 +6,7 @@ import type { FormState } from "@registration/State";
 import { trySync, updateInitialState } from "@registration/state/actions";
 import { createEffect, createMemo } from "solid-js";
 import { toSync, type Sync } from "@registration/state/sync";
-import { messagesOutSchema, type MessageOut } from "./messages/out";
+import { messagesOutSchema, type MessageOut } from "@registration/messages/out";
 
 const connectionStatusses = [
   "INITIAL",

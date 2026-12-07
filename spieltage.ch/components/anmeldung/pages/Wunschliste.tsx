@@ -31,8 +31,8 @@ export function Wunschliste(props: {
       </p>
       <p>
         Gerne nehmen wir hier alle deine Wünsche entgegen. Vielleicht können wir
-        sie für die kommenden Spieltage umsetzten oder zumindest für
-        zukünftige Durchführungen in Betracht ziehen.
+        sie für die kommenden Spieltage umsetzten oder zumindest für zukünftige
+        Durchführungen in Betracht ziehen.
       </p>
       <TextareaField
         label="Deine Wünsche"

@@ -4,7 +4,6 @@ import {
   type ReservationUuid,
 } from "@common/utils/ids";
 import {
-  createEffect,
   createMemo,
   For,
   Match,
@@ -36,6 +35,7 @@ import {
 import type { Roles } from "@lst/components/anmeldung/api/meta";
 import { assert } from "@common/components/utils";
 import { LoadingOverlay } from "@lst/components/anmeldung/components/Loading";
+import { RESERVED_SEAT } from "@lst/components/anmeldung/components/Entry";
 
 const PREFERENCES = {
   EXACTLY: "für exakt diese Spielrunde",
@@ -495,8 +495,6 @@ export function Reservation(props: {
     }),
   );
 
-  createEffect(view, console.log);
-
   return (
     <>
       <div
@@ -694,7 +692,7 @@ function prepareRegistrationView(props: {
       : 0;
 
   toRange(emptySeats).forEach((i) => {
-    if (i + 1 === emptySeats) {
+    if (i + 1 === emptySeats && RESERVED_SEAT === 1) {
       view.push({
         kind: "RESERVED_SPONTANIOUS",
         rows: 1,
