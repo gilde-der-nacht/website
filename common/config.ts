@@ -31,6 +31,7 @@ export function defineAstroConfig(props: ConfigProps): AstroUserConfig {
     server: {
       port: props.port,
     },
+    output: "static",
     devToolbar: {
       enabled: false,
     },
