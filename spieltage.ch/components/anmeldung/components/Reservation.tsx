@@ -3,7 +3,16 @@ import {
   type RegistrationUuid,
   type ReservationUuid,
 } from "@common/utils/ids";
-import { createMemo, For, Match, Show, Switch, type Accessor } from "solid-js";
+import {
+  createEffect,
+  createMemo,
+  For,
+  Match,
+  Show,
+  Switch,
+  untrack,
+  type Accessor,
+} from "solid-js";
 import type { JSX } from "@solidjs/web";
 import type { ReserveAction } from "@lst/components/anmeldung/api/save";
 import { createReactive, type Reactive } from "@common/utils/reactivity";
@@ -70,15 +79,15 @@ export function ReservationForm(props: {
       }),
   );
 
-  function getFriendNames(): string {
+  const friendNames = createMemo(() => {
     return reservations()
       .filter((r) => r.uuid !== props.selfReservationUuid)
       .map((r) => r.name)
       .filter((r) => r !== null)
       .join(", ");
-  }
+  });
 
-  const names$ = createReactive(getFriendNames());
+  const names$ = createReactive(untrack(friendNames));
   const editable$ = createReactive(false);
 
   return (
@@ -88,7 +97,7 @@ export function ReservationForm(props: {
           names$={names$}
           editable$={editable$}
           entry={props.entry}
-          getFriendNames={getFriendNames}
+          getFriendNames={friendNames}
           addReservationAction={props.addReservationAction}
           reservations={reservations}
           rows={props.rows}
@@ -99,7 +108,7 @@ export function ReservationForm(props: {
           names$={names$}
           editable$={editable$}
           reservations={reservations}
-          getFriendNames={getFriendNames}
+          getFriendNames={friendNames}
           waitingList={props.waitingList}
           rows={props.rows}
           isEditable={props.isEditable}
@@ -485,6 +494,8 @@ export function Reservation(props: {
       secret: props.secret,
     }),
   );
+
+  createEffect(view, console.log);
 
   return (
     <>
