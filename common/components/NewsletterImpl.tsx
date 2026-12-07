@@ -223,6 +223,7 @@ export function NewsletterImpl(props: Props): JSX.Element {
         <Input
           label="Vorname"
           name="FNAME"
+          placeholder={undefined}
           value={formData().firstName}
           onValueUpdate={updateField("firstName")}
         />
@@ -236,6 +237,7 @@ export function NewsletterImpl(props: Props): JSX.Element {
         <Input
           label="Nachname"
           name="LNAME"
+          placeholder={undefined}
           value={formData().lastName}
           onValueUpdate={updateField("lastName")}
         />

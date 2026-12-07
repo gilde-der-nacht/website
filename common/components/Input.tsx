@@ -6,6 +6,7 @@ type InputProps = {
   onValueUpdate: (value: string) => void;
   onBlur?: () => void;
   label: string;
+  placeholder: string | undefined;
   name: string;
   type?: "text" | "date" | "email" | "tel" | undefined;
   required?: boolean | undefined;
@@ -49,7 +50,7 @@ export function Input(props: InputProps): JSX.Element {
       <input
         type={propsWithDefaults.type}
         name={propsWithDefaults.name}
-        placeholder={propsWithDefaults.label}
+        placeholder={propsWithDefaults.placeholder ?? propsWithDefaults.label}
         required={propsWithDefaults.required}
         value={propsWithDefaults.value}
         onInput={(e) => {

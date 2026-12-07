@@ -1,4 +1,4 @@
-import { Show } from "solid-js";
+import { Match, Show, Switch } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import { TXT } from "@common/utils/texts";
 import { ellipsis } from "@common/components/utils";
@@ -23,7 +23,10 @@ export function Entry(props: {
   conflictsWith: string[];
   secret: RegistrationUuid | null;
 }): JSX.Element {
-  function freeSeats(): number {
+  function freeSeats(): number | null {
+    if (props.entry.participation.seats.kind === "UNLIMITED") {
+      return null;
+    }
     return (
       Math.max(
         props.entry.participation.seats.max -
@@ -31,10 +34,7 @@ export function Entry(props: {
             ? props.entry.participation.reserved
             : props.entry.participation.reserved.length),
         0,
-      ) -
-      (props.entry.timeSlot.uuid === "cecb80a7-b8ee-44d4-9955-37a5cd54d0ec"
-        ? 0
-        : 1)
+      ) - 1
     );
   }
 
@@ -69,9 +69,6 @@ export function Entry(props: {
   return (
     <li class={classes()}>
       <div>
-        {props.entry.system.length > 0 ? (
-          <h4 style="font-size: 0.8rem;">{props.entry.system}</h4>
-        ) : null}
         <h3 class="event-title">{props.entry.title}</h3>
       </div>
       <div class="event-details">
@@ -103,24 +100,29 @@ export function Entry(props: {
           </span>
         </div>
         <div class="event-tags">
-          <strong>Freie Plätze:</strong>{" "}
-          <span>
-            {" "}
-            {freeSeats()} (von {props.entry.participation.seats.max})
-            <Show
-              when={
-                props.roles.includes("admin") &&
-                props.entry.participation.waiting.length > 0
-              }
-            >
-              {" "}
-              |{" "}
-              <em style="color: var(--clr-danger-10);">
-                <strong>Warteliste:</strong>{" "}
-                {props.entry.participation.waiting.length}
-              </em>
-            </Show>
-          </span>{" "}
+          <Switch fallback={<strong>Teilnahme ohne Anmeldung möglich.</strong>}>
+            <Match when={freeSeats() !== null}>
+              <strong>Freie Plätze:</strong>{" "}
+              <span>
+                {" "}
+                {freeSeats()} (von{" "}
+                {(props.entry.participation.seats as any).max})
+                <Show
+                  when={
+                    props.roles.includes("admin") &&
+                    props.entry.participation.waiting.length > 0
+                  }
+                >
+                  {" "}
+                  |{" "}
+                  <em style="color: var(--clr-danger-10);">
+                    <strong>Warteliste:</strong>{" "}
+                    {props.entry.participation.waiting.length}
+                  </em>
+                </Show>
+              </span>{" "}
+            </Match>
+          </Switch>
         </div>
         <div class="event-tags">
           <strong>Kategorien:</strong>{" "}
@@ -130,10 +132,12 @@ export function Entry(props: {
             <em>keine Kategorien</em>
           )}
         </div>
-        <div class="event-tags">
-          <strong>Sprache:</strong>
-          {props.entry.language}
-        </div>
+        {props.entry.materialLanguage.trim().length > 0 ? (
+          <div class="event-tags">
+            <strong>Material in Sprache:</strong>
+            {props.entry.materialLanguage}
+          </div>
+        ) : null}
       </div>
       <div class="event-description content">
         <p>

@@ -18,6 +18,7 @@ import {
   unsafeToTimeslotUuid,
   type RegistrationUuid,
 } from "@common/utils/ids";
+import { seatConfigSchema } from "@lst/components/anmeldung/api/save";
 
 /*
  * Types
@@ -59,14 +60,11 @@ const programPublicEntrySchema = z.object({
   status: publishStateSchema,
   myEntry: z.boolean(),
   title: z.string(),
-  system: z.string(),
   organizer: z.string(),
   shortDescription: z.string(),
   longDescription: z.string(),
   participation: z.object({
-    seats: z.object({
-      max: z.number(),
-    }),
+    seats: seatConfigSchema,
     reserved: z.array(reservationEntrySchema),
     waiting: z.array(reservationEntrySchema),
     history: z.array(reservationHistoryActionEntrySchema),
@@ -76,7 +74,7 @@ const programPublicEntrySchema = z.object({
     slot: durationSchema,
   }),
   tagNames: z.array(z.string()),
-  language: z.union([z.literal("Deutsch"), z.literal("Englisch")]),
+  materialLanguage: z.string(),
   links: z.array(
     z.object({
       label: z.string(),

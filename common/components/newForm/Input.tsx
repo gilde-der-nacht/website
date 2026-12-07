@@ -7,6 +7,7 @@ export function TextInputField(props: {
   value$: Reactive<string>;
   label: string;
   name: string;
+  placeholder?: string;
   type?: "text" | "date" | "email" | "tel" | undefined;
   required?: boolean | undefined;
   showErrors?: "ALWAYS" | "ON_BLUR";
@@ -25,6 +26,7 @@ export function TextInputField(props: {
     <>
       <Input
         label={props.label}
+        placeholder={props.placeholder}
         name={props.name}
         value={props.value$.get()}
         onValueUpdate={(newValue) => {

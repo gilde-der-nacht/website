@@ -34,18 +34,18 @@ export function parseDurationEdit(duration: DurationEdit): Duration | null {
 
 export function entryEditToPublic(
   entry: ProgramEntry,
-  organizer: string,
+  creator: string,
 ): ProgramPublicEntry[] {
   const {
     uuid,
     status,
     title,
-    system,
+    organizer,
     seats,
     shortDescription,
     longDescription,
     tagNames,
-    language,
+    materialLanguage,
     links,
   } = entry;
 
@@ -61,8 +61,7 @@ export function entryEditToPublic(
         status,
         myEntry: false,
         title,
-        system,
-        organizer,
+        organizer: organizer.trim().length > 0 ? organizer : creator,
         shortDescription,
         longDescription,
         participation: {
@@ -76,7 +75,7 @@ export function entryEditToPublic(
           .split(",")
           .map((tag) => tag.trim())
           .filter((tag) => tag.length > 0),
-        language,
+        materialLanguage,
         links,
         secretForEditing: UNAUTHORIZED,
         isClosed: false,

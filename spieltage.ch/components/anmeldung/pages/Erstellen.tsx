@@ -35,7 +35,6 @@ export function Erstellen(props: {
                     }
                     type={errors().hasErrors ? "danger" : "special"}
                   >
-                    {entry.system.length > 0 ? <h5>{entry.system}</h5> : null}
                     <h3>
                       {entry.title.trim().length === 0
                         ? "[Titel fehlt noch]"
@@ -66,15 +65,16 @@ export function Erstellen(props: {
               uuid,
               status: "draft",
               title: "",
-              system: "",
+              organizer: "",
               shortDescription: "",
               longDescription: "",
               seats: {
+                kind: "LIMITED",
                 max: 6,
               },
               timeSlots: [],
               tagNames: "",
-              language: "Deutsch",
+              materialLanguage: "",
               links: [],
             } satisfies ProgramEntry);
 

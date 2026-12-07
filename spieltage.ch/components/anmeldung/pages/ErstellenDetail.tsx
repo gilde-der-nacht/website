@@ -6,6 +6,7 @@ import type {
   Contact,
   Link,
   ProgramEntry,
+  SeatConfig,
   TimeSlotEdit,
 } from "@lst/components/anmeldung/api/save";
 import { useParams } from "@solidjs/router";
@@ -22,10 +23,7 @@ import {
 } from "@lst/components/anmeldung/constant/validation";
 import { Entry } from "@lst/components/anmeldung/components/Entry";
 import { TextareaField } from "@common/components/newForm/Textarea";
-import {
-  SwitchCheckbox,
-  SwitchCheckboxLegacy,
-} from "@common/components/newForm/SwitchCheckbox";
+import { SwitchCheckbox } from "@common/components/newForm/SwitchCheckbox";
 import { Button } from "@common/components/Button";
 import { BoxLink } from "@common/components/BoxLink";
 import { parseIntSafe } from "@common/utils/parsing";
@@ -99,9 +97,6 @@ function ErstellenDetailContent(props: {
 
   return (
     <>
-      {props.entry$.get().system.length > 0 ? (
-        <h4>{props.entry$.get().system}</h4>
-      ) : null}
       <h2>{props.entry$.get().title} </h2>
       <Show when={getEntriesWithParticipants().length > 0}>
         <br />
@@ -172,21 +167,22 @@ function ErstellenDetailContent(props: {
             />
 
             <TextInputField
-              value$={props.entry$.sub("system")}
-              label="System"
-              name="system"
-              showErrors={
-                props.entry$.get().status === "published" ? "ALWAYS" : "ON_BLUR"
-              }
-              errors={errors().byField.system ?? []}
-              disabled={!isEditable()}
+              value$={props.contact$.sub("name")}
+              label="Ersteller"
+              name="gamemaster"
+              disabled
             />
 
             <TextInputField
-              value$={props.contact$.sub("name")}
-              label="Spielleitung"
-              name="gamemaster"
-              disabled
+              value$={props.entry$.sub("organizer")}
+              label="Organisiert durch"
+              name="organizer"
+              placeholder={props.contact$.sub("name").get()}
+              showErrors={
+                props.entry$.get().status === "published" ? "ALWAYS" : "ON_BLUR"
+              }
+              errors={errors().byField.organizer ?? []}
+              disabled={!isEditable()}
             />
 
             <TextareaField
@@ -208,13 +204,7 @@ function ErstellenDetailContent(props: {
               disabled={!isEditable()}
             />
 
-            <NumberInputField
-              value$={props.entry$.sub("seats").sub("max")}
-              label="Maximale Plätze"
-              name="maxSeats"
-              errors={errors().byField.seats ?? []}
-              disabled={!isEditable()}
-            />
+            <SeatConfig value$={props.entry$.sub("seats")} />
 
             <TimeSlotInput
               slots$={props.entry$.sub("timeSlots")}
@@ -232,46 +222,17 @@ function ErstellenDetailContent(props: {
               errors={errors().byField.tags ?? []}
               disabled={!isEditable()}
             />
-            <p style="background: white;">
-              <em>
-                Vorschläge für Tags: <br />
-                <span style="display: flex; flex-wrap: wrap; column-gap: 0.5ch;">
-                  <span>Ab 6 Jahren,</span>
-                  <span>Ab 9 Jahren,</span>
-                  <span>Ab 12 Jahren,</span>
-                  <span>Ab 18 Jahren,</span>
-                  <span>Fantasy,</span>
-                  <span>Science Fiction,</span>
-                  <span>Postapokalyptisch,</span>
-                  <span>Horror,</span>
-                  <span>Modern,</span>
-                  <span>Historisch,</span>
-                  <span>Offene Welt,</span>
-                  <span>Gemeinsame Spielleitung,</span>
-                  <span>Regelleicht</span>
-                </span>
-              </em>
-            </p>
 
-            <div style="display: flex; gap: 1rem; align-items: baseline;">
-              <legend style="margin: 0; padding: 0;">Sprache:</legend>
-              <SwitchCheckboxLegacy
-                value={
-                  props.entry$.sub("language").get() === "Englisch"
-                    ? "Englisch"
-                    : "Deutsch"
-                }
-                onChange={(newValue) =>
-                  props.entry$.sub("language").set(newValue)
-                }
-                options={{
-                  left: { label: "Englisch", value: "Englisch" },
-                  right: { label: "Deutsch", value: "Deutsch" },
-                }}
-                name="participating"
-                disabled={!isEditable()}
-              />
-            </div>
+            <TextInputField
+              value$={props.entry$.sub("materialLanguage")}
+              label="Sprache Spielmaterial"
+              name="materialLanguage"
+              showErrors={
+                props.entry$.get().status === "published" ? "ALWAYS" : "ON_BLUR"
+              }
+              errors={errors().byField.materialLanguage ?? []}
+              disabled={!props.isEditable}
+            />
 
             <LinkInput
               links$={props.entry$.sub("links")}
@@ -376,6 +337,31 @@ function ErrorSummary(props: { errors: Errors }): JSX.Element {
         </ul>
       </Box>
     </Show>
+  );
+}
+
+function SeatConfig(props: { value$: Reactive<SeatConfig> }): JSX.Element {
+  const options = {
+    left: { label: "Keine Anmeldung", value: "UNLIMITED" as const },
+    right: { label: "Limitierte Plätze", value: "LIMITED" as const },
+  };
+
+  return (
+    <>
+      <SwitchCheckbox
+        value$={(props.value$ as any).sub("kind")}
+        options={options}
+        name="participating"
+      />
+
+      <Show when={props.value$.get().kind === "LIMITED"}>
+        <NumberInputField
+          value$={(props.value$ as any).sub("max")}
+          label="Maximale Plätze"
+          name="max"
+        />
+      </Show>
+    </>
   );
 }
 

@@ -133,6 +133,7 @@ export function GenericFormImpl<Fields extends string>(
                     <Input
                       type={element.type as "text" | "tel" | "date" | "email"}
                       label={element.label}
+                      placeholder={undefined}
                       name={`private-${key}`}
                       required={element.required ?? false}
                       value={formData()[key]}

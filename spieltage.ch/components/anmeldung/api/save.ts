@@ -63,7 +63,6 @@ export async function saveState(
       kind: "FAILURE",
     };
   }
-  console.log("success");
   updateToast(toastId, `Zuletzt gespeichert um: ${formatDateTime(now)} Uhr`, {
     kind: "success",
     dismissable: true,
@@ -96,19 +95,29 @@ const timeSlotEditSchema = z.object({
 
 export type TimeSlotEdit = z.infer<typeof timeSlotEditSchema>;
 
+export const seatConfigSchema = z.union([
+  z.object({
+    kind: z.literal("LIMITED"),
+    max: z.number(),
+  }),
+  z.object({
+    kind: z.literal("UNLIMITED"),
+  }),
+]);
+
+export type SeatConfig = z.infer<typeof seatConfigSchema>;
+
 const programEntrySchema = z.object({
   uuid: z.string().transform(unsafeToGameUuid),
   status: publishStateSchema,
   title: z.string(),
-  system: z.string(),
+  organizer: z.string(),
   shortDescription: z.string(),
   longDescription: z.string(),
-  seats: z.object({
-    max: z.number(),
-  }),
+  seats: seatConfigSchema,
   timeSlots: z.array(timeSlotEditSchema),
   tagNames: z.string(),
-  language: z.union([z.literal("Deutsch"), z.literal("Englisch")]),
+  materialLanguage: z.string(),
   links: z.array(programLinkSchema),
 });
 
@@ -140,11 +149,38 @@ const programSchema = z.object({
   reserveActions: z.array(reserveActionSchema),
 });
 
+const helpingSchema = z.union([
+  z.object({
+    kind: z.literal("SELF"),
+    entryUuid: z.string().transform(unsafeToGameUuid),
+    uuid: z.string().transform(unsafeToGameUuid),
+  }),
+  z.object({
+    kind: z.literal("FRIEND"),
+    entryUuid: z.string().transform(unsafeToGameUuid),
+    name: z.string(),
+    uuid: z.string().transform(unsafeToGameUuid),
+  }),
+  z.object({
+    kind: z.literal("ERKLAERBAER"),
+    uuid: z.string().transform(unsafeToGameUuid),
+    slot: durationEditSchema,
+  }),
+  z.object({
+    kind: z.literal("FREEFORM"),
+    uuid: z.string().transform(unsafeToGameUuid),
+    tag: z.string(),
+    name: z.string(),
+    slot: durationEditSchema,
+  }),
+]);
+
 export const saveSchema = z.object({
-  version: z.literal(6),
+  version: z.literal(2),
   contact: contactSchema,
   config: configSchema,
   program: programSchema,
+  helping: z.array(helpingSchema),
   wishlist: z.object({ text: z.string() }),
 });
 

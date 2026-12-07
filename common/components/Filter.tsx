@@ -53,18 +53,13 @@ export function DayFilter(props: {
 
 export type ActiveFilter = {
   tags: string[];
-  systems: string[];
   day: DayFilterState;
-  language: "Deutsch" | "Englisch" | null;
 };
 
 type FilterUpdater = {
   toggleDay: (day: DayFilterState) => void;
   toggleTag: (tag: string) => void;
   toggleAllTags: () => void;
-  toggleSystem: (system: string) => void;
-  toggleAllSystems: () => void;
-  toggleLanguage: (language: "Deutsch" | "Englisch" | null) => void;
 };
 
 function createFilterUpdater(filters$: Reactive<ActiveFilter>): FilterUpdater {
@@ -88,38 +83,15 @@ function createFilterUpdater(filters$: Reactive<ActiveFilter>): FilterUpdater {
     toggleAllTags: () => {
       filters$.sub("tags").set([]);
     },
-    toggleSystem: (system) => {
-      const isActive = filters$.get().systems.includes(system);
-      if (isActive) {
-        filters$
-          .sub("systems")
-          .set(filters$.get().systems.filter((t) => t !== system));
-      } else {
-        filters$.sub("systems").push(system);
-      }
-    },
-    toggleAllSystems: () => {
-      filters$.sub("systems").set([]);
-    },
-    toggleLanguage: (language) => {
-      const isActive = filters$.get().language === language;
-      if (isActive) {
-        filters$.sub("language").set(null);
-      } else {
-        filters$.sub("language").set(language);
-      }
-    },
   };
 }
 
 export function Filters(props: {
   filters$: Reactive<ActiveFilter>;
   tags: { label: string; name: string; count: number }[];
-  systems: { label: string; name: string; count: number }[];
 }): JSX.Element {
   const updater = createFilterUpdater(props.filters$);
   const expandTags$ = createReactive(false);
-  const expandSystems$ = createReactive(false);
 
   function getMostUsedTags(): string[] {
     return props.tags
@@ -127,13 +99,6 @@ export function Filters(props: {
       .slice(0, 6)
       .map((tag) => tag.name)
       .filter((tag) => !["Frei Verfügbares Rollenspiel"].includes(tag));
-  }
-
-  function getMostUsedSystems(): string[] {
-    return props.systems
-      .toSorted((a, b) => b.count - a.count)
-      .slice(0, 6)
-      .map((tag) => tag.name);
   }
 
   return (
@@ -213,84 +178,6 @@ export function Filters(props: {
             onClick={() => expandTags$.set(!expandTags$.get())}
           />
         </Show>
-      </div>
-      <h6 style="margin-block: 0.5rem;">Systeme</h6>
-      <div style="display: flex; flex-wrap: wrap; gap: 0.5rem;">
-        <Button
-          label={"Alle Systeme".toLocaleUpperCase()}
-          kind={props.filters$.get().systems.length === 0 ? "success" : "gray"}
-          onClick={() => updater.toggleAllSystems()}
-          style="margin-inline-end: 1rem;"
-        />
-        <For each={props.systems}>
-          {(system) => (
-            <Show
-              when={
-                expandSystems$.get() ||
-                getMostUsedSystems().includes(system.name)
-              }
-            >
-              <Button
-                label={system.label}
-                kind={
-                  props.filters$.get().systems.length === 0 ||
-                  props.filters$.get().systems.includes(system.name)
-                    ? "success"
-                    : "gray"
-                }
-                onClick={() => {
-                  const newSystemFilter = new Set(
-                    props.filters$.get().systems.concat(system.name),
-                  );
-                  if (newSystemFilter.size === props.systems.length) {
-                    updater.toggleAllSystems();
-                  } else {
-                    updater.toggleSystem(system.name);
-                  }
-                }}
-              />
-            </Show>
-          )}
-        </For>
-        <Show
-          when={expandSystems$.get()}
-          fallback={
-            <ButtonWithIcon
-              icon="circle-plus"
-              label=""
-              onClick={() => expandSystems$.set(!expandSystems$.get())}
-            />
-          }
-        >
-          <ButtonWithIcon
-            icon="circle-minus"
-            label=""
-            onClick={() => expandSystems$.set(!expandSystems$.get())}
-          />
-        </Show>
-      </div>
-      <h6 style="margin-block: 0.5rem;">Sprache</h6>
-      <div style="display: flex; flex-wrap: wrap; gap: 0.5rem;">
-        <Button
-          label={"Alle Sprachen".toLocaleUpperCase()}
-          kind={props.filters$.get().language === null ? "success" : "gray"}
-          onClick={() => updater.toggleLanguage(null)}
-          style="margin-inline-end: 1rem;"
-        />
-        <Button
-          label="Deutsch"
-          kind={
-            props.filters$.get().language !== "Englisch" ? "success" : "gray"
-          }
-          onClick={() => updater.toggleLanguage("Deutsch")}
-        />
-        <Button
-          label="Englisch"
-          kind={
-            props.filters$.get().language !== "Deutsch" ? "success" : "gray"
-          }
-          onClick={() => updater.toggleLanguage("Englisch")}
-        />
       </div>
     </Box>
   );

@@ -1,4 +1,4 @@
-import { For, Show, type Accessor } from "solid-js";
+import { createMemo, For, Match, Show, Switch, type Accessor } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import { Box } from "@common/components/Box";
 import { TXT } from "@common/utils/texts";
@@ -81,21 +81,28 @@ function ProgramDetailContent(props: {
   secret: RegistrationUuid;
   roles: Roles;
 }): JSX.Element {
-  const day =
-    getDay(Temporal.PlainDate.from(props.entry.timeSlot.slot.start.day)) ??
-    "FRIDAY";
-
-  const startTime = Temporal.PlainTime.from(
-    props.entry.timeSlot.slot.start.time,
+  const day = createMemo(
+    () =>
+      getDay(Temporal.PlainDate.from(props.entry.timeSlot.slot.start.day)) ??
+      "FRIDAY",
   );
-  const endTime = startTime.add({
-    hours: props.entry.timeSlot.slot.duration.hours,
-  });
 
-  const myBookedHours = () =>
-    getBookedEntries(props.programData().publicEntries, props.secret);
+  const startTime = createMemo(() =>
+    Temporal.PlainTime.from(props.entry.timeSlot.slot.start.time),
+  );
+  const endTime = createMemo(() =>
+    startTime().add({
+      hours: props.entry.timeSlot.slot.duration.hours,
+    }),
+  );
 
-  const conflictsWith = () => getConflicts(props.entry, myBookedHours());
+  const myBookedHours = createMemo(() =>
+    getBookedEntries(props.programData().publicEntries, props.secret),
+  );
+
+  const conflictsWith = createMemo(() =>
+    getConflicts(props.entry, myBookedHours()),
+  );
 
   return (
     <>
@@ -109,7 +116,6 @@ function ProgramDetailContent(props: {
       </Show>
       <div style="display: flex; gap: 1rem; flex-wrap: wrap">
         <div>
-          {props.entry.system.length > 0 ? <h5>{props.entry.system}</h5> : null}
           <h3>{props.entry.title}</h3>
         </div>
         <RouterLink
@@ -126,14 +132,16 @@ function ProgramDetailContent(props: {
       <div class="game-dialog">
         <ul role="list" style="display: grid; gap: 0.5rem;">
           <li>
-            <strong style="color: var(--clr-accent-1);">Spielleitung:</strong>
+            <strong style="color: var(--clr-accent-1);">
+              Organisiert durch:
+            </strong>
             <div>{props.entry.organizer}</div>
           </li>
           <li>
             <strong style="color: var(--clr-accent-1);">Tag, Zeit:</strong>
             <div>
-              {TXT.days[day]}, {formatTime(startTime)} - {formatTime(endTime)}{" "}
-              Uhr
+              {TXT.days[day()]}, {formatTime(startTime())} -{" "}
+              {formatTime(endTime())} Uhr
             </div>
           </li>
           <li>
@@ -146,10 +154,12 @@ function ProgramDetailContent(props: {
               )}
             </div>
           </li>
-          <Show when={props.entry.language.trim()}>
+          <Show when={props.entry.materialLanguage.trim()}>
             {(lang) => (
               <li>
-                <strong style="color: var(--clr-accent-1);">Sprache:</strong>
+                <strong style="color: var(--clr-accent-1);">
+                  Material in Sprache:
+                </strong>
                 <div>{lang()}</div>
               </li>
             )}
@@ -182,20 +192,32 @@ function ProgramDetailContent(props: {
               )}
             </div>
           </li>
+          <Show when={props.entry.participation.seats.kind === "UNLIMITED"}>
+            <li>
+              <strong style="color: var(--clr-accent-1);">Teilnahme:</strong>
+              <div>
+                <em>Teilnahme ohne Anmeldung möglich.</em>
+              </div>
+            </li>
+          </Show>
         </ul>
-        <div style="display: flex; flex-direction: column; gap: 1rem;">
-          <Reservation
-            reservations$={props.reservations$}
-            entry={props.entry}
-            addReservation={props.addReservation}
-            removeReservation={props.removeReservation}
-            myReservations={props.myReservations}
-            roles={props.roles}
-            secret={props.secret}
-            showLoading$={props.showLoading$}
-            isEditable={props.isEditable}
-          />
-        </div>
+        <Switch>
+          <Match when={props.entry.participation.seats.kind === "LIMITED"}>
+            <div style="display: flex; flex-direction: column; gap: 1rem;">
+              <Reservation
+                reservations$={props.reservations$}
+                entry={props.entry}
+                addReservation={props.addReservation}
+                removeReservation={props.removeReservation}
+                myReservations={props.myReservations}
+                roles={props.roles}
+                secret={props.secret}
+                showLoading$={props.showLoading$}
+                isEditable={props.isEditable}
+              />
+            </div>
+          </Match>
+        </Switch>
       </div>
     </>
   );

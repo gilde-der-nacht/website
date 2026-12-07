@@ -52,7 +52,10 @@ export function getErrors(
     ];
   }
 
-  if (entry.seats.max < 1 || isNaN(entry.seats.max)) {
+  if (
+    entry.seats.kind === "LIMITED" &&
+    (entry.seats.max < 1 || isNaN(entry.seats.max))
+  ) {
     byField["seats"] = [...(byField["seats"] ?? []), TXT.minSeats];
   }
 

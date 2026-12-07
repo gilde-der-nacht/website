@@ -133,6 +133,7 @@ export function ContactFormImpl(props: Props): JSX.Element {
         <Input
           label={nameLabel}
           name="private-name"
+          placeholder={undefined}
           value={formData().name}
           onValueUpdate={updateField("name")}
         />
@@ -157,6 +158,7 @@ export function ContactFormImpl(props: Props): JSX.Element {
         <Input
           label={captchaLabel}
           name="private-captcha"
+          placeholder={undefined}
           type="email"
           required={false}
           isHoneypot={true}

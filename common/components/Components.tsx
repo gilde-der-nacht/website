@@ -29,6 +29,7 @@ export function TextInputField(props: {
         label={props.label}
         name={props.name}
         value={store.value}
+        placeholder={undefined}
         onValueUpdate={(newValue) => {
           setStore((draft) => {
             draft.value = newValue;

@@ -3,7 +3,7 @@ import {
   type RegistrationUuid,
   type ReservationUuid,
 } from "@common/utils/ids";
-import { For, Match, Show, Switch, type Accessor } from "solid-js";
+import { createMemo, For, Match, Show, Switch, type Accessor } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import type { ReserveAction } from "@lst/components/anmeldung/api/save";
 import { createReactive, type Reactive } from "@common/utils/reactivity";
@@ -52,12 +52,13 @@ export function ReservationForm(props: {
   waitingList: boolean;
   isEditable: boolean;
 }): JSX.Element {
-  const list = () =>
+  const list = createMemo(() =>
     props.waitingList
       ? props.entry.participation.waiting
-      : props.entry.participation.reserved;
+      : props.entry.participation.reserved,
+  );
 
-  const reservations = () =>
+  const reservations = createMemo(() =>
     list()
       .filter((entry) => props.secret.startsWith(entry.groupId))
       .map((entry) => {
@@ -66,7 +67,8 @@ export function ReservationForm(props: {
           ...entry,
           name: entry.name,
         };
-      });
+      }),
+  );
 
   function getFriendNames(): string {
     return reservations()
@@ -120,6 +122,10 @@ function ReservationEdit(props: {
   const waitlistPreferenceShown$ = createReactive(false);
 
   function emptySeatsIgnoringSelfGroup(): number {
+    assert(
+      props.entry.participation.seats.kind === "LIMITED",
+      "expected seat config to be of kind 'LIMITED'.",
+    );
     return (
       props.entry.participation.seats.max -
       props.entry.participation.reserved.filter(
@@ -472,12 +478,13 @@ export function Reservation(props: {
   secret: RegistrationUuid;
   isEditable: boolean;
 }): JSX.Element {
-  const view = () =>
+  const view = createMemo(() =>
     prepareRegistrationView({
       programEntry: props.entry,
       roles: props.roles,
       secret: props.secret,
-    });
+    }),
+  );
 
   return (
     <>
@@ -670,11 +677,10 @@ function prepareRegistrationView(props: {
   }
 
   addViews(reserved, false);
-
-  const emptySeats = Math.max(
-    0,
-    props.programEntry.participation.seats.max - view.length,
-  );
+  const emptySeats =
+    props.programEntry.participation.seats.kind === "LIMITED"
+      ? Math.max(0, props.programEntry.participation.seats.max - view.length)
+      : 0;
 
   toRange(emptySeats).forEach((i) => {
     if (i + 1 === emptySeats) {
